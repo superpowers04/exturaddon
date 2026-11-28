@@ -21,7 +21,7 @@ legacyForge {
 	validateAccessTransformers = true
 
 	accessTransformers.from(
-		rootProject.file("src/main/resources/aw/${stonecutter.current.version}.cfg")
+		rootProject.file("src/main/resources/aw/exturaddon.cfg")
 	)
 
 	runs {

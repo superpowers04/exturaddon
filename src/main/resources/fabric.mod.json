@@ -22,7 +22,7 @@
   "license": "${license}",
   "side": "client",
   "environment": "*",
-  "accessWidener": "aw/${minecraft}.accesswidener",
+  "accessWidener": "aw/exturaddon.accesswidener",
   "entrypoints": {
     "main": [
       "${group}.${id}.platform.fabric.FabricEntrypoint"
