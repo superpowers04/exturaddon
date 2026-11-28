@@ -1,5 +1,7 @@
 package soup587.exturaddon.mixin.render;
 
+//~if <1.19.3 'GuiGraphics' -> 'GuiComponent' {
+
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
@@ -17,10 +19,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import soup587.exturaddon.ducks.RendererAPIAccessor;
-//? if > 1.20.2
+
+//? if >1.20.2
 import net.minecraft.client.DeltaTracker;
 import soup587.exturaddon.utils.ExturaUtils;
-
 @Mixin(Gui.class)
 public class GuiMixin {
 
@@ -90,3 +92,4 @@ public class GuiMixin {
 	}
 
 }
+//~ }
