@@ -29,6 +29,6 @@ public class LevelRendererMixin {
 	private boolean forceModelRender(boolean original) {
 		if (original) return true;
 		FiguraLuaRuntime lua = ExturaUtils.GetLuaRuntime(this.minecraft.getCameraEntity());
-		return lua == null || ((RendererAPIAccessor) lua.renderer).shouldRenderFirstPerson();
+		return lua != null && ((RendererAPIAccessor) lua.renderer).shouldRenderFirstPerson();
 	}
 }
