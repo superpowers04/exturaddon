@@ -21,9 +21,11 @@ import org.spongepowered.asm.mixin.Mixin;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 @Mixin(value = LivingEntityAPI.class, remap = false)
 public abstract class LivingEntityAPIMixin extends EntityAPI<LivingEntity> {
@@ -33,20 +35,12 @@ public abstract class LivingEntityAPIMixin extends EntityAPI<LivingEntity> {
 	}
 
 	@LuaWhitelist
-	@LuaMethodDoc("exturaddon.living_entity.get_stood_block")
-	public BlockStateAPI getStoodOnBlock(boolean minfluencing) {
-		if (!minfluencing) return new BlockStateAPI(entity.getBlockStateOn(),entity.getOnPos());
-		BlockPos pos = entity.getBlockPosBelowThatAffectsMyMovement();
-		return new BlockStateAPI(WorldAPI.getCurrentWorld().getBlockState(pos),pos);
-	}
-
-	@LuaWhitelist
 	@LuaMethodDoc("exturaddon.living_entity.get_speed")
 	public float getSpeed() {
 		return entity.getSpeed();
 	}
 
-	public AttributeInstance getAttribute(String id) {
+	public AttributeInstance getAttributeInternal(String id) {
 		ResourceLocation rl = ResourceLocation.tryParse(id);
 		if (rl == null) throw new LuaError(id + " is not a valid resource location");
 		Optional<Holder.Reference<Attribute>> holder = BuiltInRegistries.ATTRIBUTE.getHolder(rl);
@@ -56,22 +50,29 @@ public abstract class LivingEntityAPIMixin extends EntityAPI<LivingEntity> {
 	}
 
 	@LuaWhitelist
+	@LuaMethodDoc("exturaddon.living_entity.get_attribute")
+	public Map<String, Object> getAttribute(@LuaNotNil String id) {
+		AttributeInstance attribute = getAttributeInternal(id);
+		Map<String, Object> attrMap = new HashMap<>();
+		attrMap.put("base", attribute.getBaseValue());
+		Map<String, Map<String, Object>> modMap = new HashMap<>();
+		for (AttributeModifier modifier : attribute.getModifiers()) {
+			Map<String, Object> mod = new HashMap<>();
+			mod.put("value", modifier.amount());
+			mod.put("operation", modifier.operation().getSerializedName());
+			modMap.put(modifier.id().toString(),mod);
+		}
+		attrMap.put("modifiers", modMap);
+		attrMap.put("value", attribute.getValue());
+		return attrMap;
+	}
+
+	@LuaWhitelist
 	@LuaMethodDoc("exturaddon.living_entity.get_attributes")
-	public Map<String, Map<String, Object>> getAttributes() {
-		Map<String, Map<String, Object>> list = new HashMap<>();
+	public Set<String> getAttributes() {
+		Set<String> list = new HashSet<>();
 		for (AttributeInstance attribute : entity.getAttributes().getSyncableAttributes()) {
-			Map<String, Object> attrMap = new HashMap<>();
-			attrMap.put("base", attribute.getBaseValue());
-			Map<String, Map<String, Object>> modMap = new HashMap<>();
-			for (AttributeModifier modifier : attribute.getModifiers()) {
-				Map<String, Object> mod = new HashMap<>();
-				mod.put("value", modifier.amount());
-				mod.put("operation", modifier.operation().getSerializedName());
-				modMap.put(modifier.id().toString(),mod);
-			}
-			attrMap.put("modifiers", modMap);
-			attrMap.put("value", attribute.getValue());
-			list.put(attribute.getAttribute().unwrapKey().get().location().toString(), attrMap);
+			list.add(attribute.getAttribute().unwrapKey().get().location().toString());
 		}
 		return list;
 	}
@@ -79,13 +80,13 @@ public abstract class LivingEntityAPIMixin extends EntityAPI<LivingEntity> {
 	@LuaWhitelist
 	@LuaMethodDoc("exturaddon.living_entity.has_attribute")
 	public boolean hasAttribute(@LuaNotNil String id) {
-		return getAttribute(id) != null;
+		return getAttributeInternal(id) != null;
 	}
 
 	@LuaWhitelist
 	@LuaMethodDoc("exturaddon.living_entity.get_attribute_base_value")
 	public double getAttributeBaseValue(@LuaNotNil String id) {
-		AttributeInstance attribute = getAttribute(id);
+		AttributeInstance attribute = getAttributeInternal(id);
 		if (attribute == null) return -1.0;
 		return attribute.getBaseValue();
 	}
@@ -93,7 +94,7 @@ public abstract class LivingEntityAPIMixin extends EntityAPI<LivingEntity> {
 	@LuaWhitelist
 	@LuaMethodDoc("exturaddon.living_entity.get_attribute_value")
 	public double getAttributeValue(@LuaNotNil String id) {
-		AttributeInstance attribute = getAttribute(id);
+		AttributeInstance attribute = getAttributeInternal(id);
 		if (attribute == null) return -1.0;
 		return attribute.getValue();
 	}

@@ -1,5 +1,7 @@
 package soup587.exturaddon.mixin.lua;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LightTexture;
 import org.figuramc.figura.lua.LuaWhitelist;
 import org.figuramc.figura.lua.api.entity.EntityAPI;
 
@@ -18,6 +20,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 
 import com.moulberry.mixinconstraints.annotations.IfModLoaded;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.function.Predicate;
 
 @Mixin(EntityAPI.class)
@@ -42,5 +47,15 @@ class EntityAPIMixin<T extends Entity> {
 	@LuaMethodDoc("exturaddon.entity.get_stood_block")
 	public BlockStateAPI getStoodOnBlock() {
 		return new BlockStateAPI(entity.getBlockStateOn(),entity.getOnPos());
+	}
+
+	@LuaWhitelist
+	@LuaMethodDoc("exturaddon.entity.get_light_levels")
+	public Map<String,Integer> getLightLevels(float delta) {
+		Map<String,Integer> list = new HashMap<>();
+		int light = Minecraft.getInstance().getEntityRenderDispatcher().getPackedLightCoords(entity, delta);
+		list.put("block", LightTexture.block(light));
+		list.put("sky", LightTexture.sky(light));
+		return list;
 	}
 }
