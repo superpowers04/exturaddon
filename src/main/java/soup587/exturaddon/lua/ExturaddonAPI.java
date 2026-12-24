@@ -24,6 +24,7 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec2;
 import org.figuramc.figura.FiguraMod;
 import org.figuramc.figura.avatar.Avatar;
 import org.figuramc.figura.avatar.AvatarManager;
@@ -618,5 +619,15 @@ public class ExturaddonAPI {
 			entityList.put(entity.getUUID().toString(), EntityAPI.wrap(entity));
 		}
 		return entityList;
+	}
+
+	// from here on i am not going to organise methods until you come up with a better way you STUPID B - jess
+	@LuaWhitelist
+	@LuaMethodDoc("exturaddon.get_input_vector")
+	public FiguraVec2 getInputVector() {
+		if (!isHost || this.minecraft.player == null) return FiguraVec2.of();
+		Input input = this.minecraft.player.input;
+		Vec2 mvec = input.getMoveVector();
+		return FiguraVec2.of(mvec.x, mvec.y);
 	}
 }

@@ -1,5 +1,6 @@
 package soup587.exturaddon.mixin.lua;
 
+import org.figuramc.figura.lua.LuaWhitelist;
 import org.figuramc.figura.lua.api.entity.EntityAPI;
 
 import net.minecraft.world.entity.Entity;
@@ -7,8 +8,11 @@ import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-
+import org.figuramc.figura.lua.api.world.BlockStateAPI;
+import org.figuramc.figura.lua.docs.LuaMethodDoc;
+import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
@@ -17,8 +21,10 @@ import com.moulberry.mixinconstraints.annotations.IfModLoaded;
 import java.util.function.Predicate;
 
 @Mixin(EntityAPI.class)
-class EntityAPIMixin {
+class EntityAPIMixin<T extends Entity> {
 
+
+	@Shadow @NotNull protected T entity;
 
 	/* Fixes log spam when using sable with Figura's getTargetedEntity*/
 	// @IfModLoaded(value="sable")
@@ -29,5 +35,12 @@ class EntityAPIMixin {
 			return ProjectileUtil.getEntityHitResult(entity, start, end, aabb, predicate, distance);
 		}catch(Exception ignored){}
 		return null;
+	}
+
+	// fuck youuuuu - jess
+	@LuaWhitelist
+	@LuaMethodDoc("exturaddon.entity.get_stood_block")
+	public BlockStateAPI getStoodOnBlock() {
+		return new BlockStateAPI(entity.getBlockStateOn(),entity.getOnPos());
 	}
 }

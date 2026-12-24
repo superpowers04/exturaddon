@@ -17,7 +17,8 @@
     "lua.RendererAPIMixin",
     "render.LevelRendererMixin",
     "render.GuiMixin",
-    "render.SubtitleOverlayMixin"
+    "render.SubtitleOverlayMixin",
+    "lua.LivingEntityAPIMixin"
   ],
   "mixinextras": {"minVersion": "0.5.0"}
 }
